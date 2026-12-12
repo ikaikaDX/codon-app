@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- Google Search Console 所有権確認タグ -->
+  <meta name="google-site-verification" content="FE7exk3CNzRxl4FczcoU-vYq7OK_INgoY0s6vq1TsR8" />
+
+  <!-- 検索結果に表示されるタイトルと説明文（SEO対策） -->
+  <title>ローマ字 ⇄ 省略mRNAコドン 双方向変換ツール｜暗号化・解読アプリ</title>
+  <meta name="description" content="ローマ字と省略mRNAコドンを双方向に暗号化・解読できる無料Webツール。コドンの縮重を活かした2文字省略表記や、DNAのT表記モード、ひらがな自動変換にも対応しています。">
+  <meta name="keywords" content="mRNA, コドン, 暗号化, 解読, 変換ツール, アミノ酸, ローマ字, 遺伝暗号">
+  <link rel="canonical" href="https://workers.dev">
+
+  <!-- X（旧Twitter）やLINEなどでURLを貼った時のカード表示設定（OGP） -->
+  <meta property="og:title" content="ローマ字 ⇄ 省略mRNAコドン 双方向変換ツール">
+  <meta property="og:description" content="ローマ字と省略mRNAコドンを双方向に変換・解読できる遊び心あふれるWebツール。T表記やひらがな解読にも対応！">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://workers.dev">
+  <meta property="og:site_name" content="ローマ字 ⇄ 省略mRNAコドン 双方向変換ツール">
+  <meta name="twitter:card" content="summary">
+
+  <style>
+    :root {
+      --bg: #f4f7f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --abbr-bg: #dbeafe;
+      --abbr-text: #1e40af;
+      --codon-bg: #e0f2fe;
+      --codon-text: #0369a1;
+      --raw-bg: #f1f5f9;
+      --raw-text: #475569;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 24px 16px;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 820px;
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      padding: 24px;
+    }
+    h1 { font-size: 1.35rem; margin: 0 0 12px 0; color: var(--primary); }
+    .mode-tabs { display: flex; gap: 8px; margin-bottom: 14px; background: #e2e8f0; padding: 4px; border-radius: 8px; }
+    .mode-tab { flex: 1; padding: 10px 12px; border: none; border-radius: 6px; font-size: 0.95rem; font-weight: bold; cursor: pointer; background: transparent; color: var(--muted); }
+    .mode-tab.active { background: #ffffff; color: var(--primary); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1); }
+    p.desc { font-size: 0.9rem; color: var(--muted); margin: 0 0 18px 0; line-height: 1.5; }
+    label { display: block; font-weight: bold; font-size: 0.9rem; margin-bottom: 6px; }
+    textarea { width: 100%; height: 90px; padding: 12px; font-size: 1.15rem; font-family: monospace; border: 1px solid var(--border); border-radius: 8px; box-sizing: border-box; resize: vertical; }
+    textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+    .controls { display: flex; gap: 10px; align-items: center; margin: 12px 0 12px 0; flex-wrap: wrap; }
+    .options-row { display: flex; gap: 16px; align-items: center; margin: 0 0 20px 0; flex-wrap: wrap; padding: 10px 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.88rem; }
+    button.btn { background: var(--primary); color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-size: 0.9rem; cursor: pointer; font-weight: bold; }
+    button.btn.secondary { background: #e2e8f0; color: var(--text); }
+    button.btn:hover { opacity: 0.9; }
+    .text-output-wrap { display: flex; gap: 8px; margin-bottom: 12px; }
+    .text-output { flex: 1; padding: 12px; font-family: monospace; font-size: 1.15rem; font-weight: bold; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; word-break: break-all; min-height: 24px; }
+    .sub-output-box { padding: 10px 12px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; margin-bottom: 16px; font-size: 0.95rem; }
+    .sub-output-label { font-size: 0.78rem; font-weight: bold; color: #1e40af; margin-bottom: 4px; }
+    .sub-output-text { font-family: monospace; font-size: 1.05rem; font-weight: bold; color: #1e293b; white-space: pre-wrap; word-break: break-all; }
+    .result-cards { border: 1px solid var(--border); border-radius: 8px; padding: 14px; min-height: 70px; background: #fafafa; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .card { display: inline-flex; flex-direction: column; align-items: center; padding: 6px 10px; border-radius: 6px; background: var(--codon-bg); color: var(--codon-text); border: 1px solid #bae6fd; min-width: 60px; }
+    .card.abbr { background: var(--abbr-bg); color: var(--abbr-text); border-color: #93c5fd; }
+    .card.raw { background: var(--raw-bg); color: var(--raw-text); border-color: #cbd5e1; }
+    .card .char { font-family: monospace; font-size: 0.85rem; font-weight: bold; }
+    .card .aa { font-size: 0.7rem; opacity: 0.85; margin: 2px 0; }
+    .card .codon { font-family: monospace; font-size: 1rem; font-weight: bold; }
+    .card .sub { font-family: monospace; font-size: 0.68rem; opacity: 0.8; margin-top: 2px; }
+    .ref-section { margin-top: 28px; padding-top: 20px; border-top: 2px solid #e2e8f0; }
+    .ref-section h2 { font-size: 1.05rem; margin: 0 0 8px 0; color: var(--text); }
+    .ref-note { font-size: 0.82rem; color: var(--muted); margin: 0 0 12px 0; }
+    .ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 8px; }
+    .ref-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); background: #fff; font-size: 0.85rem; cursor: pointer; }
+    .ref-item:hover { background: #f1f5f9; }
+    .ref-item.abbr-row { border-left: 4px solid #2563eb; background: #f8fbff; }
+    .ref-item.none-row { border-left: 4px solid #94a3b8; background: #f8fafc; color: var(--muted); }
+    .ref-left { display: flex; flex-direction: column; }
+    .ref-sym { font-family: monospace; font-weight: bold; font-size: 1rem; }
+    .ref-name { font-size: 0.75rem; color: var(--muted); }
+    .ref-right { text-align: right; }
+    .ref-main { font-family: monospace; font-weight: bold; font-size: 0.95rem; color: var(--primary); }
+    .ref-item.none-row .ref-main { color: var(--muted); }
+    .ref-choices { font-family: monospace; font-size: 0.68rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ローマ字 ⇄ 省略mRNAコドン 双方向変換ツール</h1>
+
+    <div class="mode-tabs">
+      <button id="tabEncode" class="mode-tab active" onclick="setMode('encode')">ローマ字 → コドン（暗号化）</button>
+      <button id="tabDecode" class="mode-tab" onclick="setMode('decode')">コドン → ローマ字（解読）</button>
+    </div>
+
+    <p id="descText" class="desc"></p>
+
+    <label id="inputLabel" for="input">ローマ字入力</label>
+    <textarea id="input" oninput="processText()"></textarea>
+
+    <div class="controls">
+      <button class="btn" onclick="processText()">変換する</button>
+      <button class="btn secondary" onclick="swapResultToInput()">結果を上の入力欄へ入れ替え ↑↓</button>
+      <button class="btn secondary" onclick="setSample()">サンプル入力</button>
+      <button class="btn secondary" onclick="clearAll()">クリア</button>
+    </div>
+
+    <div class="options-row">
+      <label style="font-weight: normal; margin: 0; display: flex; align-items: center; gap: 6px;">
+        <input type="checkbox" id="useTMode" onchange="refreshAll()"> UをTに変換して表示（T表記モード）
+      </label>
+      <label id="choiceOptWrap" style="font-weight: normal; margin: 0; display: flex; align-items: center; gap: 6px;">
+        <input type="checkbox" id="showAllChoices" onchange="processText()"> 2〜3択の別候補も表示
+      </label>
+      <label id="hiraganaOptWrap" style="font-weight: normal; margin: 0; display: none; align-items: center; gap: 6px;">
+        <input type="checkbox" id="showHiraDecode" checked onchange="processText()"> ひらがな解読もあわせて表示
+      </label>
+    </div>
+
+    <label id="outputLabel">変換結果</label>
+    <div class="text-output-wrap">
+      <div id="textOutput" class="text-output"></div>
+      <button class="btn secondary" onclick="copyResult()">コピー</button>
+    </div>
+
+    <div id="subOutputBox" class="sub-output-box" style="display: none;">
+      <div id="subOutputLabel" class="sub-output-label">ひらがな解読（ローマ字音節 → ひらがな）</div>
+      <div id="subOutputText" class="sub-output-text"></div>
+    </div>
+
+    <label>1文字（1コドン）ごとの内訳</label>
+    <div id="cardOutput" class="result-cards"></div>
+
+    <div class="ref-section">
+      <h2>早見表（クリックで入力欄に追加）</h2>
+      <p class="ref-note">
+        ※ 青枠＝4択同じため2文字に省略（8種） / 白枠＝2〜3択または1択（12種） / 灰枠＝アミノ酸に存在しないためそのまま（6種）
+      </p>
+      <div id="refGrid" class="ref-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = "encode";
+
+    const AA_TO_CODON = {
+      "A": { name: "アラニン",         main: "GC",  abbr: true,  choices: ["GCU", "GCC", "GCA", "GCG"] },
+      "C": { name: "システイン",       main: "UGU", abbr: false, choices: ["UGU", "UGC"] },
+      "D": { name: "アスパラギン酸",   main: "GAU", abbr: false, choices: ["GAU", "GAC"] },
+      "E": { name: "グルタミン酸",     main: "GAA", abbr: false, choices: ["GAA", "GAG"] },
+      "F": { name: "フェニルアラニン", main: "UUU", abbr: false, choices: ["UUU", "UUC"] },
+      "G": { name: "グリシン",         main: "GG",  abbr: true,  choices: ["GGU", "GGC", "GGA", "GGG"] },
+      "H": { name: "ヒスチジン",       main: "CAU", abbr: false, choices: ["CAU", "CAC"] },
+      "I": { name: "イソロイシン",     main: "AUU", abbr: false, choices: ["AUU", "AUC", "AUA"] },
+      "K": { name: "リシン",           main: "AAA", abbr: false, choices: ["AAA", "AAG"] },
+      "L": { name: "ロイシン",         main: "CU",  abbr: true,  choices: ["CUU", "CUC", "CUA", "CUG", "UUA", "UUG"] },
+      "M": { name: "メチオニン",       main: "AUG", abbr: false, choices: ["AUG"] },
+      "N": { name: "アスパラギン",     main: "AAU", abbr: false, choices: ["AAU", "AAC"] },
+      "P": { name: "プロリン",         main: "CC",  abbr: true,  choices: ["CCU", "CCC", "CCA", "CCG"] },
+      "Q": { name: "グルタミン",       main: "CAA", abbr: false, choices: ["CAA", "CAG"] },
+      "R": { name: "アルギニン",       main: "CG",  abbr: true,  choices: ["CGU", "CGC", "CGA", "CGG", "AGA", "AGG"] },
+      "S": { name: "セリン",           main: "UC",  abbr: true,  choices: ["UCU", "UCC", "UCA", "UCG", "AGU", "AGC"] },
+      "T": { name: "スレオニン",       main: "AC",  abbr: true,  choices: ["ACU", "ACC", "ACA", "ACG"] },
+      "V": { name: "バリン",           main: "GU",  abbr: true,  choices: ["GUU", "GUC", "GUA", "GUG"] },
+      "W": { name: "トリプトファン",   main: "UGG", abbr: false, choices: ["UGG"] },
+      "Y": { name: "チロシン",         main: "UAU", abbr: false, choices: ["UAU", "UAC"] }
+    };
+
+    const ROMAJI_TO_HIRA = {
+      "SHA": "しゃ", "SHI": "し", "SHU": "しゅ", "SHO": "しょ",
+      "CHA": "ちゃ", "CHI": "ち", "CHU": "ちゅ", "CHO": "ちょ",
+      "TSU": "つ",
+      "KA": "か", "KI": "き", "KU": "く", "KE": "け", "KO": "こ",
+      "GA": "が", "GI": "ぎ", "GU": "ぐ", "GE": "げ", "GO": "ご",
+      "SA": "さ", "SI": "し", "SU": "す", "SE": "せ", "SO": "そ",
+      "ZA": "ざ", "JI": "じ", "ZU": "ず", "ZE": "ぜ", "ZO": "ぞ",
+      "TA": "た", "TI": "ち", "TU": "つ", "TE": "て", "TO": "と",
+      "DA": "だ", "DI": "ぢ", "DU": "づ", "DE": "で", "DO": "ど",
+      "NA": "な", "NI": "に", "NU": "ぬ", "NE": "ね", "NO": "の",
+      "HA": "は", "HI": "ひ", "FU": "ふ", "HU": "ふ", "HE": "へ", "HO": "ほ",
+      "BA": "ば", "BI": "び", "BU": "ぶ", "BE": "べ", "BO": "ぼ",
+      "PA": "ぱ", "PI": "ぴ", "PU": "ぷ", "PE": "ぺ", "PO": "ぽ",
+      "MA": "ま", "MI": "み", "MU": "む", "ME": "め", "MO": "も",
+      "YA": "や", "YU": "ゆ", "YO": "よ",
+      "RA": "ら", "RI": "り", "RU": "る", "RE": "れ", "RO": "ろ",
+      "WA": "わ", "WO": "を",
+      "A": "あ", "I": "い", "U": "う", "E": "え", "O": "お",
+      "N": "ん"
+    };
+
+    const ROMAJI_KEYS_SORTED = Object.keys(ROMAJI_TO_HIRA).sort((a, b) => b.length - a.length);
+
+    const CODON_TO_AA = {};
+    for (const [letter, info] of Object.entries(AA_TO_CODON)) {
+      if (info.abbr) CODON_TO_AA[info.main] = { letter: letter, name: info.name, abbr: true };
+      info.choices.forEach(c => {
+        CODON_TO_AA[c] = { letter: letter, name: info.name, abbr: info.abbr };
+      });
+    }
+
+    function formatBase(str) {
+      if (!str) return str;
+      return document.getElementById("useTMode").checked ? str.replace(/U/g, "T").replace(/u/g, "t") : str;
+    }
+
+    function normalizeToU(str) {
+      return str.replace(/T/g, "U").replace(/t/g, "u");
+    }
+
+    function romajiStrToHiragana(str) {
+      let i = 0;
+      let out = "";
+      while (i < str.length) {
+        const ch = str[i];
+        if (/\s/.test(ch) || ch === "ー") {
+          out += ch;
+          i += 1;
+          continue;
+        }
+        const upperRest = str.slice(i).toUpperCase();
+        let matched = null;
+        for (const key of ROMAJI_KEYS_SORTED) {
+          if (upperRest.startsWith(key)) {
+            matched = key;
+            break;
+          }
+        }
+        if (matched) {
+          out += ROMAJI_TO_HIRA[matched];
+          i += matched.length;
+        } else {
+          out += ch;
+          i += 1;
+        }
+      }
+      return out;
+    }
+
+    function refreshAll() {
+      buildRefTable();
+      processText();
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById("tabEncode").classList.toggle("active", mode === "encode");
+      document.getElementById("tabDecode").classList.toggle("active", mode === "decode");
+      const desc = document.getElementById("descText");
+      const inputLabel = document.getElementById("inputLabel");
+      const outputLabel = document.getElementById("outputLabel");
+      const choiceOptWrap = document.getElementById("choiceOptWrap");
+      const hiraganaOptWrap = document.getElementById("hiraganaOptWrap");
+      const subOutputBox = document.getElementById("subOutputBox");
+
+      if (mode === "encode") {
+        desc.innerHTML = 'ローマ字を入力すると、コドン（U/C/A/G、またはT表記）に変換し、<strong>ー</strong> で区切って出力します。4択が同じアミノ酸になるものは<strong>2文字に省略</strong>（例：<strong>A → GC</strong>）、表にない文字（<strong>Z, J, O</strong> など）はそのまま出力します。';
+        inputLabel.textContent = "ローマ字入力（例: OHA, KA, A）";
+        outputLabel.textContent = "変換結果（コドン列・ー区切り）";
+        choiceOptWrap.style.display = "flex";
+        hiraganaOptWrap.style.display = "none";
+        subOutputBox.style.display = "none";
+      } else {
+        desc.innerHTML = 'コドン（2文字省略または3文字コドン）を入力すると、通常のローマ字（英字1文字表記）に解読し、あわせて<strong>KA → か</strong>、<strong>A → あ</strong> のようなひらがな変換も表示します。<strong>ー</strong>・カンマ・スペース区切り・連続入力に対応します。';
+        inputLabel.textContent = "コドン入力（ー・カンマ・スペース区切り、または連続入力）";
+        outputLabel.textContent = "解読結果（ローマ字・英字）";
+        choiceOptWrap.style.display = "none";
+        hiraganaOptWrap.style.display = "flex";
+      }
+      processText();
+    }
+
+    function buildRefTable() {
+      const grid = document.getElementById("refGrid");
+      grid.innerHTML = "";
+      "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(letter => {
+        const entry = AA_TO_CODON[letter];
+        const item = document.createElement("div");
+        if (entry) {
+          const mainDisp = formatBase(entry.main);
+          const choicesDisp = entry.choices.map(c => formatBase(c)).join("/");
+          item.className = entry.abbr ? "ref-item abbr-row" : "ref-item";
+          item.innerHTML = '<div class="ref-left"><span class="ref-sym">' + letter + '</span><span class="ref-name">' + entry.name + '</span></div><div class="ref-right"><div class="ref-main">' + mainDisp + (entry.abbr ? ' (省略)' : '') + '</div><div class="ref-choices">' + choicesDisp + '</div></div>';
+        } else {
+          item.className = "ref-item none-row";
+          item.innerHTML = '<div class="ref-left"><span class="ref-sym">' + letter + '</span><span class="ref-name">該当なし</span></div><div class="ref-right"><div class="ref-main">' + letter + ' (そのまま)</div><div class="ref-choices">非変換</div></div>';
+        }
+        item.onclick = () => {
+          const inputEl = document.getElementById("input");
+          if (currentMode === "encode") {
+            inputEl.value += letter;
+          } else {
+            const valToAdd = entry ? formatBase(entry.main) : letter;
+            inputEl.value += (inputEl.value && !/[\sー,、]$/.test(inputEl.value) ? "ー" : "") + valToAdd;
+          }
+          processText();
+        };
+        grid.appendChild(item);
+      });
+    }
+
+    function processText() {
+      if (currentMode === "encode") encodeText();
+      else decodeText();
+    }
+
+    function encodeText() {
+      const input = document.getElementById("input").value;
+      const showAll = document.getElementById("showAllChoices").checked;
+      const textOutput = document.getElementById("textOutput");
+      const cardOutput = document.getElementById("cardOutput");
+      cardOutput.innerHTML = "";
+      if (!input) { textOutput.textContent = ""; return; }
+
+      const resultList = [];
+      for (let i = 0; i < input.length; i++) {
+        const ch = input[i];
+        if (ch === "\n") {
+          resultList.push("\n");
+          const br = document.createElement("div");
+          br.style.flexBasis = "100%"; br.style.height = "0";
+          cardOutput.appendChild(br);
+          continue;
+        }
+        if (/\s/.test(ch)) { resultList.push(" "); continue; }
+
+        const upperRest = input.slice(i).toUpperCase();
+        let matchedSyllable = null;
+        for (const key of ROMAJI_KEYS_SORTED) {
+          if (upperRest.startsWith(key)) {
+            matchedSyllable = key;
+            break;
+          }
+        }
+        const hiraHint = matchedSyllable ? `${matchedSyllable}→「${ROMAJI_TO_HIRA[matchedSyllable]}」` : "";
+
+        const lookupLetter = ch.toUpperCase();
+        const entry = AA_TO_CODON[lookupLetter];
+        const card = document.createElement("div");
+        if (entry) {
+          const mainDisp = formatBase(entry.main);
+          card.className = entry.abbr ? "card abbr" : "card";
+          const displayCodon = (!entry.abbr && showAll && entry.choices.length > 1)
+            ? entry.choices.map(c => formatBase(c)).join("/")
+            : mainDisp;
+          resultList.push(displayCodon);
+          const subText = entry.abbr
+            ? formatBase(entry.main + "[UCAG]")
+            : (entry.choices.length > 1 ? "他:" + entry.choices.slice(1).map(c => formatBase(c)).join(",") : "1択");
+          const charTitle = hiraHint ? `${ch} (${hiraHint})` : ch;
+          card.innerHTML = '<span class="char">' + charTitle + '</span><span class="aa">' + entry.name + '</span><span class="codon">' + displayCodon + '</span><span class="sub">' + subText + '</span>';
+        } else {
+          card.className = "card raw";
+          resultList.push(ch);
+          const charTitle = hiraHint ? `${ch} (${hiraHint})` : ch;
+          card.innerHTML = '<span class="char">' + charTitle + '</span><span class="aa">該当なし</span><span class="codon">' + ch + '</span><span class="sub">そのまま</span>';
+        }
+        cardOutput.appendChild(card);
+      }
+      textOutput.textContent = resultList.join("ー").replace(/ー ー/g, "   ").replace(/ー\nー/g, "\n");
+    }
+
+    function decodeText() {
+      const input = document.getElementById("input").value;
+      const showHira = document.getElementById("showHiraDecode").checked;
+      const textOutput = document.getElementById("textOutput");
+      const subOutputBox = document.getElementById("subOutputBox");
+      const subOutputText = document.getElementById("subOutputText");
+      const cardOutput = document.getElementById("cardOutput");
+      cardOutput.innerHTML = "";
+
+      if (!input.trim()) {
+        textOutput.textContent = "";
+        subOutputText.textContent = "";
+        subOutputBox.style.display = "none";
+        return;
+      }
+
+      const decodedLines = [];
+      input.split("\n").forEach((line, lineIdx) => {
+        if (lineIdx > 0) {
+          const br = document.createElement("div");
+          br.style.flexBasis = "100%"; br.style.height = "0";
+          cardOutput.appendChild(br);
+        }
+        const chunks = line.split(/[\sー,、]+/).filter(Boolean);
+        let lineOut = "";
+
+        chunks.forEach(chunk => {
+          let i = 0;
+          while (i < chunk.length) {
+            const rest = chunk.slice(i);
+            const upRestU = normalizeToU(rest).toUpperCase();
+            const sub3 = upRestU.slice(0, 3);
+            const sub2 = upRestU.slice(0, 2);
+            let matchedToken = null, aaInfo = null;
+
+            if (sub3.length === 3 && CODON_TO_AA[sub3] && !CODON_TO_AA[sub2]) {
+              matchedToken = rest.slice(0, 3); aaInfo = CODON_TO_AA[sub3]; i += 3;
+            } else if (sub2.length === 2 && CODON_TO_AA[sub2]) {
+              if (sub3.length === 3 && CODON_TO_AA[sub3] && CODON_TO_AA[sub3].letter === CODON_TO_AA[sub2].letter) {
+                matchedToken = rest.slice(0, 3); aaInfo = CODON_TO_AA[sub3]; i += 3;
+              } else {
+                matchedToken = rest.slice(0, 2); aaInfo = CODON_TO_AA[sub2]; i += 2;
+              }
+            } else {
+              matchedToken = rest[0]; i += 1;
+            }
+
+            const card = document.createElement("div");
+            if (aaInfo) {
+              lineOut += aaInfo.letter;
+              const hiraPiece = romajiStrToHiragana(aaInfo.letter);
+              card.className = aaInfo.abbr ? "card abbr" : "card";
+              card.innerHTML = '<span class="char">' + formatBase(matchedToken) + '</span><span class="aa">' + aaInfo.name + '</span><span class="codon">' + aaInfo.letter + '</span><span class="sub">かな: ' + hiraPiece + '</span>';
+            } else {
+              lineOut += matchedToken;
+              const hiraPiece = romajiStrToHiragana(matchedToken);
+              card.className = "card raw";
+              card.innerHTML = '<span class="char">' + matchedToken + '</span><span class="aa">該当なし</span><span class="codon">' + matchedToken + '</span><span class="sub">かな: ' + hiraPiece + '</span>';
+            }
+            cardOutput.appendChild(card);
+          }
+        });
+        decodedLines.push(lineOut);
+      });
+
+      const plainRomajiResult = decodedLines.join("\n");
+      textOutput.textContent = plainRomajiResult;
+
+      if (showHira) {
+        const hiraLines = decodedLines.map(line => romajiStrToHiragana(line));
+        subOutputText.textContent = hiraLines.join("\n");
+        subOutputBox.style.display = "block";
+      } else {
+        subOutputBox.style.display = "none";
+      }
+    }
+
+    function swapResultToInput() {
+      const outText = document.getElementById("textOutput").textContent;
+      if (!outText) return;
+      const nextMode = currentMode === "encode" ? "decode" : "encode";
+      document.getElementById("input").value = outText;
+      setMode(nextMode);
+    }
+
+    function setSample() {
+      document.getElementById("input").value = currentMode === "encode"
+        ? "OHA"
+        : formatBase("AAAーGCーGCーUAUーCAA");
+      processText();
+    }
+
+    function clearAll() { document.getElementById("input").value = ""; processText(); }
+    function copyResult() { const t = document.getElementById("textOutput").textContent; if (t) navigator.clipboard.writeText(t); }
+
+    buildRefTable();
+    document.getElementById("input").value = "OHA";
+    setMode("encode");
+  </script>
+</body>
+</html>
